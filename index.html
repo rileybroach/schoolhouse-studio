@@ -11,10 +11,22 @@
 .storyTitle{font-size:clamp(1.9rem,4.5vw,3.5rem)!important}
 .storyFooter{color:#d9e5c7;font-size:.92rem;line-height:1.35;margin-bottom:0}
 @media(max-width:525px){.brand .logo{width:32px;height:32px}header{align-items:flex-start;flex-direction:column}nav{width:100%;gap:5px}nav button{padding-inline:8px;flex:1;line-height:1.12}.storyPick button{flex-grow:1}}
+
+.paperCue{padding:9px 13px;border-left:3px solid var(--sun);background:#ffedb91a;border-radius:4px;margin:0 0 13px;color:#fff5db;font-size:clamp(.95rem,1.7vw,1.13rem)}
+.paperCue strong{color:var(--sun)}
+.paperShare{color:#d9e5c7;font-size:.84rem;margin:2px 0 10px}
+.layout:not(.scratchOpen){grid-template-columns:minmax(0,1fr)}
+.layout:not(.scratchOpen) .aside{justify-self:start}
+.layout:not(.scratchOpen) .board .clue{min-height:0}
+.aside summary{cursor:pointer;font-weight:750;min-height:44px;padding:10px;border-radius:7px;color:var(--ink)}
+.aside summary:focus-visible{outline:3px solid #bd5134;outline-offset:2px}
+.aside:not([open]){padding:0 8px;background:#f5efe1;border-color:#cfc9b4}
+.aside[open] summary{margin:0 0 8px;padding-left:0;border-bottom:1px solid #cfc9b4;border-radius:0}
+@media(max-width:760px){.layout.scratchOpen{grid-template-columns:minmax(0,1fr)}}
 </style>
 <body><a class=skip href="#board">Skip to board</a><header><div class=brand><span class=logo aria-hidden=true>✦</span><div><span class=eyebrow>The living-room classroom</span><strong>Schoolhouse Studio</strong></div></div><nav aria-label="Classroom mode"><button type=button id=play aria-pressed=true>Mystery Math</button><button type=button id=storyMode aria-pressed=false>Story Detectives</button><button type=button id=teach aria-pressed=false>Teacher Mode</button></nav></header>
 <main class=shell><div class=control id=controls><div class=levels role=group aria-label=Difficulty><button type=button id=warm aria-pressed=true>Warm-up</button><button type=button id=stretch aria-pressed=false>Stretch</button></div><p class=meta><span class=badge id=progress></span> Talk it out, then tap an answer.</p></div>
-<div class=layout><section class=board id=board aria-label="Classroom board"><div id=game><div class=eyebrow id=tag></div><h1 id=title tabindex=-1></h1><p class=clue id=clue></p><p class=model id=model hidden></p><div class=choices id=choices role=group aria-label="Answer choices"></div><div class=feedback id=feedback role=status aria-live=polite></div><div class=actions><button type=button id=hint>Get a hint</button><button type=button id=reveal>Reveal answer</button><button type=button id=next>Next clue <span aria-hidden=true>→</span></button><button type=button class=primary id=random>Random clue <span aria-hidden=true>✦</span></button></div></div>
+<div class=layout id=layout><section class=board id=board aria-label="Classroom board"><div id=game><div class=eyebrow id=tag></div><h1 id=title tabindex=-1></h1><p class=clue id=clue></p><p class=paperCue><strong>Work it out on paper.</strong> <span id=paperCue></span></p><p class=model id=model hidden></p><div class=choices id=choices role=group aria-label="Answer choices"></div><div class=feedback id=feedback role=status aria-live=polite></div><p class=paperShare>Before you reveal, hold up your paper or tell the class how you know.</p><div class=actions><button type=button id=hint>Get a hint</button><button type=button id=reveal>Reveal answer</button><button type=button id=next>Next clue <span aria-hidden=true>→</span></button><button type=button class=primary id=random>Random clue <span aria-hidden=true>✦</span></button></div></div>
 
 <section id=story hidden aria-labelledby=storyTitle>
  <p class=eyebrow id=storyProgress></p>
@@ -24,17 +36,17 @@
   <button type=button id=storyWarm aria-pressed=true>Warm-up question</button>
   <button type=button id=storyStretch aria-pressed=false>Stretch question</button>
  </div>
- <p class=storyQuestion id=storyQuestion aria-live=polite></p>
+ <p class=storyQuestion id=storyQuestion aria-live=polite></p><p class=paperCue><strong>Detective notebook (optional).</strong> “I think ___ because the story says ___.” A quick sketch or a few words count, too.</p>
  <p class="feedback storyAnswer" id=storyAnswer role=status hidden></p>
  <div class=actions>
   <button type=button id=storyReveal aria-controls=storyAnswer aria-expanded=false>Reveal evidence</button>
   <button type=button id=storyRandom class=primary>Random story <span aria-hidden=true>✦</span></button>
  </div>
- <p class=storyFooter>Read together, then point to the words that helped you decide.</p>
+ <p class=storyFooter>Before you reveal, show your notes or point to the words that helped you decide.</p>
 </section>
-<div id=teacher hidden><div class=eyebrow>Your turn at the board</div><h1 tabindex=-1 id=teacherTitle>Be the teacher</h1><p class=note>Pass the iPad around. Make up a clue, invite someone to solve it, and reveal your answer when the class is ready. Pause mirroring while you type if you want to keep it secret.</p><form class=teacher id=make autocomplete=off><label>Your clue<textarea id=prompt required maxlength=350 placeholder="I am a number with 5 tens and 7 ones. What number am I?"></textarea></label><label>Your answer<input id=answer required maxlength=150 type=text placeholder="57"></label><label>Hint (optional)<input id=teacherHint maxlength=180 type=text placeholder="Think about what the 5 stands for."></label><div><button type=submit class=primary>Put my clue on the board <span aria-hidden=true>→</span></button></div><p class=note>Clues stay in this tab and disappear when you reload.</p></form>
-<div id=present hidden><p id=customClue class=clue tabindex=-1></p><p id=customFeedback class=feedback role=status></p><div class=actions><button type=button id=showTeacherHint>Get a hint</button><button type=button id=showTeacherAnswer class=primary>Reveal answer</button><button type=button id=createAnother>Make another clue</button></div></div></div></section>
-<aside class=aside><h2 id=scratchTitle>Scratchpad</h2><p id=scratchText>Use your finger or a mouse to work it out.</p><canvas id=paper class=paper role=img aria-label="Drawing scratchpad. Use the number blocks below as a keyboard-friendly alternative."></canvas><div class="tools actions"><button type=button id=undo disabled>Undo drawing</button><button type=button id=clear disabled>Clear drawing</button></div><div id=numberTools><h2>Number blocks</h2><p>Make a number from tens and ones.</p><div class=tray><button type=button id=addTen title="Add one ten">+ 10</button><button type=button id=addOne title="Add one one">+ 1</button><button type=button id=takeTen title="Remove one ten">− 10</button><button type=button id=takeOne title="Remove one one">− 1</button><button type=button id=reset>Reset blocks</button></div><div class=counts aria-live=polite aria-atomic=true id=tally><div><b id=tens>0</b> tens</div><div><b id=ones>0</b> ones</div><div style="grid-column:1/-1">Total <b style="display:inline" id=total>0</b></div></div><div class=marks id=marks aria-hidden=true></div></div></aside></div></main><footer><span>PLAY SCHOOL · TAKE TURNS · THINK OUT LOUD</span><span>No accounts. Nothing you type or draw is sent anywhere.</span></footer>
+<div id=teacher hidden><div class=eyebrow>Your turn at the board</div><h1 tabindex=-1 id=teacherTitle>Be the teacher</h1><p class=paperCue><strong>Pencils ready?</strong> Ask the class to grab paper for sketches, numbers, or words.</p><p class=note>Pass the iPad around. Make up a clue, invite someone to solve it, and reveal your answer when the class is ready. Pause mirroring while you type if you want to keep it secret.</p><form class=teacher id=make autocomplete=off><label>Your clue<textarea id=prompt required maxlength=350 placeholder="I am a number with 5 tens and 7 ones. What number am I?"></textarea></label><label>Your answer<input id=answer required maxlength=150 type=text placeholder="57"></label><label>Hint (optional)<input id=teacherHint maxlength=180 type=text placeholder="Think about what the 5 stands for."></label><div><button type=submit class=primary>Put my clue on the board <span aria-hidden=true>→</span></button></div><p class=note>Clues stay in this tab and disappear when you reload.</p></form>
+<div id=present hidden><p id=customClue class=clue tabindex=-1></p><p class=paperShare>Invite someone to hold up their paper or explain their thinking before you reveal.</p><p id=customFeedback class=feedback role=status></p><div class=actions><button type=button id=showTeacherHint>Get a hint</button><button type=button id=showTeacherAnswer class=primary>Reveal answer</button><button type=button id=createAnother>Make another clue</button></div></div></div></section>
+<details class=aside id=scratch><summary>Digital scratchpad (optional)</summary><h2 id=scratchTitle>Scratchpad</h2><p id=scratchText>Use your finger or a mouse to work it out.</p><canvas id=paper class=paper role=img aria-label="Drawing scratchpad. Use the number blocks below as a keyboard-friendly alternative."></canvas><div class="tools actions"><button type=button id=undo disabled>Undo drawing</button><button type=button id=clear disabled>Clear drawing</button></div><div id=numberTools><h2>Number blocks</h2><p>Make a number from tens and ones.</p><div class=tray><button type=button id=addTen title="Add one ten">+ 10</button><button type=button id=addOne title="Add one one">+ 1</button><button type=button id=takeTen title="Remove one ten">− 10</button><button type=button id=takeOne title="Remove one one">− 1</button><button type=button id=reset>Reset blocks</button></div><div class=counts aria-live=polite aria-atomic=true id=tally><div><b id=tens>0</b> tens</div><div><b id=ones>0</b> ones</div><div style="grid-column:1/-1">Total <b style="display:inline" id=total>0</b></div></div><div class=marks id=marks aria-hidden=true></div></div></details></div></main><footer><span>PLAY SCHOOL · TAKE TURNS · THINK OUT LOUD</span><span>No accounts. Nothing you type or draw is sent anywhere.</span></footer>
 <script>
 'use strict';
 const by=id=>document.getElementById(id);
@@ -95,9 +107,17 @@ on('storyRandom',()=>{
  const unseen=stories.map((_,i)=>i).filter(i=>!storiesSeen.has(i)&&i!==storyIndex);
  storyIndex=unseen[Math.floor(Math.random()*unseen.length)];drawStory(true);
 });
+function paperIdea(tag){
+ const name=tag.toLowerCase();
+ if(/\bpatterns?\b|input and output|combinations|data|chance/.test(name))return 'Make a small table or list of what you know.';
+ if(/geometry|volume|area|perimeter|fraction|equal groups/.test(name))return 'Draw a quick sketch and label what you know.';
+ if(/number line|compar|rounding|decimals|time|calendar/.test(name))return 'Mark what you know on a line, then label the steps.';
+ if(/place value|addition|subtraction|multiply|division|operations|expressions|fact families/.test(name))return 'Write the numbers down and show one step at a time.';
+ return 'Jot the important clues. Try a drawing, a list, or a calculation.';
+}
 function render(focus=false){
  visited[level].add(index); current=decks[level][index];const [tag,title,clue,answers,correct]=current;
- by('tag').textContent=tag;by('title').textContent=title;by('clue').textContent=clue;
+ by('paperCue').textContent=paperIdea(tag);by('tag').textContent=tag;by('title').textContent=title;by('clue').textContent=clue;
  by('progress').textContent='Clue '+(index+1)+' of '+decks[level].length;
  by('model').hidden=true;by('feedback').textContent='';by('hint').disabled=false;by('reveal').disabled=false;locked=false;
  by('choices').replaceChildren();
@@ -141,6 +161,7 @@ on('showTeacherAnswer',()=>{if(teacherClue)by('customFeedback').textContent='Ans
 on('createAnother',()=>{teacherClue=null;by('make').hidden=false;by('present').hidden=true;by('customClue').textContent='';by('customFeedback').textContent='';by('prompt').focus();});
 const canvas=by('paper'),ctx=canvas.getContext('2d'),lines=[];let drawing=null,pointer=null;
 function redraw(){
+ if(!by('scratch').open)return;
  const w=canvas.clientWidth||1,h=canvas.clientHeight||1,d=Math.min(devicePixelRatio||1,3);
  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}
  ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);ctx.lineWidth=3;ctx.strokeStyle='#205b47';ctx.fillStyle='#205b47';ctx.lineCap='round';ctx.lineJoin='round';
@@ -151,6 +172,10 @@ function point(e){const r=canvas.getBoundingClientRect();return [Math.max(0,Math
 canvas.addEventListener('pointerdown',e=>{if(pointer!==null||e.button!==0)return;pointer=e.pointerId;canvas.setPointerCapture(pointer);drawing=[point(e)];lines.push(drawing);redraw();});
 canvas.addEventListener('pointermove',e=>{if(pointer===e.pointerId&&drawing){drawing.push(point(e));redraw();}});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{if(pointer===e.pointerId){pointer=null;drawing=null;}});
+by('scratch').addEventListener('toggle',()=>{
+ by('layout').classList.toggle('scratchOpen',by('scratch').open);
+ if(by('scratch').open)redraw();
+});
 on('undo',()=>{lines.pop();redraw();});on('clear',()=>{lines.length=0;redraw();});window.addEventListener('resize',redraw);if('ResizeObserver' in window)new ResizeObserver(redraw).observe(canvas);
 let tens=0,ones=0;
 function blocks(){by('tens').textContent=tens;by('ones').textContent=ones;by('total').textContent=tens*10+ones;
