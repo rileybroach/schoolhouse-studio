@@ -23,30 +23,570 @@
 .aside:not([open]){padding:0 8px;background:#f5efe1;border-color:#cfc9b4}
 .aside[open] summary{margin:0 0 8px;padding-left:0;border-bottom:1px solid #cfc9b4;border-radius:0}
 @media(max-width:760px){.layout.scratchOpen{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:950px){header{padding:12px 0;min-height:72px;flex-wrap:wrap}}
+@media(max-width:540px){nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}nav button{padding:8px 5px;min-width:0;font-size:.9rem}}
 </style>
-<body><a class=skip href="#board">Skip to board</a><header><div class=brand><span class=logo aria-hidden=true>✦</span><div><span class=eyebrow>The living-room classroom</span><strong>Schoolhouse Studio</strong></div></div><nav aria-label="Classroom mode"><button type=button id=play aria-pressed=true>Mystery Math</button><button type=button id=storyMode aria-pressed=false>Story Detectives</button><button type=button id=teach aria-pressed=false>Teacher Mode</button></nav></header>
+<body><a class=skip href="#board">Skip to board</a><header><div class=brand><span class=logo aria-hidden=true>✦</span><div><span class=eyebrow>The living-room classroom</span><strong>Schoolhouse Studio</strong></div></div><nav aria-label="Classroom mode"><button type=button id=play aria-pressed=true>Mystery Math</button><button type=button id=skillsMode aria-pressed=false>Math Skills</button><button type=button id=storyMode aria-pressed=false>Story Detectives</button><button type=button id=spanishMode lang=es aria-pressed=false>En español</button><button type=button id=teach aria-pressed=false>Teacher Mode</button></nav></header>
 <main class=shell><div class=control id=controls><div class=levels role=group aria-label=Difficulty><button type=button id=warm aria-pressed=true>Warm-up</button><button type=button id=stretch aria-pressed=false>Stretch</button></div><p class=meta><span class=badge id=progress></span> Talk it out, then tap an answer.</p></div>
 <div class=layout id=layout><section class=board id=board aria-label="Classroom board"><div id=game><div class=eyebrow id=tag></div><h1 id=title tabindex=-1></h1><p class=clue id=clue></p><p class=paperCue><strong>Work it out on paper.</strong> <span id=paperCue></span></p><p class=model id=model hidden></p><div class=choices id=choices role=group aria-label="Answer choices"></div><div class=feedback id=feedback role=status aria-live=polite></div><p class=paperShare>Before you reveal, hold up your paper or tell the class how you know.</p><div class=actions><button type=button id=hint>Get a hint</button><button type=button id=reveal>Reveal answer</button><button type=button id=next>Next clue <span aria-hidden=true>→</span></button><button type=button class=primary id=random>Random clue <span aria-hidden=true>✦</span></button></div></div>
 
-<section id=story hidden aria-labelledby=storyTitle>
+<div id=mathSkills tabindex=-1 hidden></div><section id=story hidden aria-labelledby=storyTitle>
  <p class=eyebrow id=storyProgress></p>
  <h1 class=storyTitle tabindex=-1 id=storyTitle></h1>
  <p class=storyPassage id=storyPassage></p>
- <div class=storyPick role=group aria-label="Story question">
+ <div class=storyPick id=storyQuestions role=group aria-label="Story question">
   <button type=button id=storyWarm aria-pressed=true>Warm-up question</button>
   <button type=button id=storyStretch aria-pressed=false>Stretch question</button>
  </div>
- <p class=storyQuestion id=storyQuestion aria-live=polite></p><p class=paperCue><strong>Detective notebook (optional).</strong> “I think ___ because the story says ___.” A quick sketch or a few words count, too.</p>
+ <p class=storyQuestion id=storyQuestion aria-live=polite></p><p class=paperCue id=storyNotebook><strong id=storyNotebookLabel>Detective notebook (optional).</strong> <span id=storyNotebookPrompt>“I think ___ because the story says ___.” A quick sketch or a few words count, too.</span></p>
  <p class="feedback storyAnswer" id=storyAnswer role=status hidden></p>
  <div class=actions>
   <button type=button id=storyReveal aria-controls=storyAnswer aria-expanded=false>Reveal evidence</button>
   <button type=button id=storyRandom class=primary>Random story <span aria-hidden=true>✦</span></button>
  </div>
- <p class=storyFooter>Before you reveal, show your notes or point to the words that helped you decide.</p>
+ <p class=storyFooter id=storyFooter>Before you reveal, show your notes or point to the words that helped you decide.</p>
 </section>
 <div id=teacher hidden><div class=eyebrow>Your turn at the board</div><h1 tabindex=-1 id=teacherTitle>Be the teacher</h1><p class=paperCue><strong>Pencils ready?</strong> Ask the class to grab paper for sketches, numbers, or words.</p><p class=note>Pass the iPad around. Make up a clue, invite someone to solve it, and reveal your answer when the class is ready. Pause mirroring while you type if you want to keep it secret.</p><form class=teacher id=make autocomplete=off><label>Your clue<textarea id=prompt required maxlength=350 placeholder="I am a number with 5 tens and 7 ones. What number am I?"></textarea></label><label>Your answer<input id=answer required maxlength=150 type=text placeholder="57"></label><label>Hint (optional)<input id=teacherHint maxlength=180 type=text placeholder="Think about what the 5 stands for."></label><div><button type=submit class=primary>Put my clue on the board <span aria-hidden=true>→</span></button></div><p class=note>Clues stay in this tab and disappear when you reload.</p></form>
 <div id=present hidden><p id=customClue class=clue tabindex=-1></p><p class=paperShare>Invite someone to hold up their paper or explain their thinking before you reveal.</p><p id=customFeedback class=feedback role=status></p><div class=actions><button type=button id=showTeacherHint>Get a hint</button><button type=button id=showTeacherAnswer class=primary>Reveal answer</button><button type=button id=createAnother>Make another clue</button></div></div></div></section>
 <details class=aside id=scratch><summary>Digital scratchpad (optional)</summary><h2 id=scratchTitle>Scratchpad</h2><p id=scratchText>Use your finger or a mouse to work it out.</p><canvas id=paper class=paper role=img aria-label="Drawing scratchpad. Use the number blocks below as a keyboard-friendly alternative."></canvas><div class="tools actions"><button type=button id=undo disabled>Undo drawing</button><button type=button id=clear disabled>Clear drawing</button></div><div id=numberTools><h2>Number blocks</h2><p>Make a number from tens and ones.</p><div class=tray><button type=button id=addTen title="Add one ten">+ 10</button><button type=button id=addOne title="Add one one">+ 1</button><button type=button id=takeTen title="Remove one ten">− 10</button><button type=button id=takeOne title="Remove one one">− 1</button><button type=button id=reset>Reset blocks</button></div><div class=counts aria-live=polite aria-atomic=true id=tally><div><b id=tens>0</b> tens</div><div><b id=ones>0</b> ones</div><div style="grid-column:1/-1">Total <b style="display:inline" id=total>0</b></div></div><div class=marks id=marks aria-hidden=true></div></div></details></div></main><footer><span>PLAY SCHOOL · TAKE TURNS · THINK OUT LOUD</span><span>No accounts. Nothing you type or draw is sent anywhere.</span></footer>
+<script>
+// Original Spanish passages for Schoolhouse Studio. No user data.
+const spanishStories = [
+  {
+    "title": "El libro mojado",
+    "genre": "Misterio",
+    "passage": "Al llegar al salón, Julia vio un libro mojado sobre la mesa. La ventana estaba cerrada y el techo estaba seco. Junto al libro había una botella acostada, con la tapa suelta. Un hilo de agua iba de la botella hasta el libro.",
+    "warm": {
+      "question": "¿Qué había junto al libro?",
+      "answer": "Una botella acostada.",
+      "evidence": "«Junto al libro había una botella acostada»."
+    },
+    "stretch": {
+      "question": "¿De dónde salió probablemente el agua? ¿Qué pista lo indica?",
+      "answer": "Probablemente de la botella: tenía la tapa suelta y el agua formaba un camino hasta el libro.",
+      "evidence": "«Un hilo de agua iba de la botella hasta el libro»."
+    }
+  },
+  {
+    "title": "Gotas por fuera",
+    "genre": "Naturaleza",
+    "passage": "Mila llenó dos vasos: uno con agua tibia y otro con agua y hielo. Secó bien el exterior de los dos. Luego vio gotitas por fuera del vaso frío. El vapor de agua del aire se enfrió al tocar el vaso y se convirtió en gotas.",
+    "warm": {
+      "question": "¿Cuál de los dos vasos tenía hielo?",
+      "answer": "El vaso frío.",
+      "evidence": "«Uno con agua tibia y otro con agua y hielo»."
+    },
+    "stretch": {
+      "question": "¿Para qué sirvió comparar el vaso frío con el tibio?",
+      "answer": "Para ver si las gotas aparecían en ambos o si tenían que ver con el frío. Las gotitas se formaron por fuera del vaso frío.",
+      "evidence": "Mila «secó bien el exterior de los dos» y vio las gotitas «por fuera del vaso frío»."
+    }
+  },
+  {
+    "title": "Un sombrero para el viento",
+    "genre": "Cuento divertido",
+    "passage": "Cada vez que Leo salía al patio, el viento se llevaba su sombrero de papel. Probó con un sombrero más alto y luego con uno más ancho. Los dos salieron volando. Su abuela le ató una cinta bajo la barbilla. Esa tarde, el sombrero se quedó en su cabeza, aunque la cinta bailó.",
+    "warm": {
+      "question": "¿Qué le ató la abuela a Leo?",
+      "answer": "Una cinta bajo la barbilla.",
+      "evidence": "«Su abuela le ató una cinta bajo la barbilla»."
+    },
+    "stretch": {
+      "question": "¿Qué cambió entre los primeros intentos y el último?",
+      "answer": "Primero cambió el tamaño o la forma del sombrero. Al final lo sujetó con una cinta, y eso ayudó a que no se volara.",
+      "evidence": "Los sombreros «más alto» y «más ancho» salieron volando; con la cinta, «el sombrero se quedó en su cabeza»."
+    }
+  },
+  {
+    "title": "Luces en el pasillo",
+    "genre": "Misterio",
+    "passage": "Cada vez que alguien pasaba por el pasillo, se encendía una luz. Paula se quedó quieta detrás de la puerta y, al cabo de un rato, la luz se apagó. Cuando volvió a caminar, se encendió de nuevo. En ningún momento tocó el interruptor.",
+    "warm": {
+      "question": "¿Dónde se quedó quieta Paula?",
+      "answer": "Detrás de la puerta.",
+      "evidence": "«Paula se quedó quieta detrás de la puerta»."
+    },
+    "stretch": {
+      "question": "¿Qué parece hacer que la luz se encienda? Explica.",
+      "answer": "Parece que la luz responde al movimiento. Se apagó cuando Paula se quedó quieta y volvió a encenderse cuando caminó.",
+      "evidence": "«Cuando volvió a caminar, se encendió de nuevo»."
+    }
+  },
+  {
+    "title": "La sombra del poste",
+    "genre": "Naturaleza",
+    "passage": "Por la mañana, la sombra del poste llegaba hasta una piedra. Al mediodía, cuando el sol estaba más alto en el cielo, la sombra era más corta. La clase marcó la punta de la sombra con tiza cada vez que salió al patio.",
+    "warm": {
+      "question": "¿Con qué marcó la clase la punta de la sombra?",
+      "answer": "Con tiza.",
+      "evidence": "«La clase marcó la punta de la sombra con tiza»."
+    },
+    "stretch": {
+      "question": "¿Qué cambiaría si la clase hubiera marcado la sombra una sola vez?",
+      "answer": "Podría saber hasta dónde llegaba la sombra en ese momento, pero no podría comparar su longitud a distintas horas.",
+      "evidence": "Por la mañana «llegaba hasta una piedra». Al mediodía «la sombra era más corta»."
+    }
+  },
+  {
+    "title": "La fila del pato",
+    "genre": "Cuento divertido",
+    "passage": "En la feria, un pato se puso al final de la fila de la panadería. Cuando la fila avanzó, él avanzó. Al llegar al mostrador, la panadera le mostró un pan. El pato graznó y señaló con el pico el pequeño charco detrás del puesto. No quería pan; quería pasar al agua.",
+    "warm": {
+      "question": "¿Dónde se puso el pato al principio?",
+      "answer": "Al final de la fila de la panadería.",
+      "evidence": "«Un pato se puso al final de la fila de la panadería»."
+    },
+    "stretch": {
+      "question": "¿Qué idea pudo tener la panadera sobre el pato al principio? ¿Por qué?",
+      "answer": "Pudo pensar que quería pan porque hizo fila y llegó al mostrador, igual que los clientes.",
+      "evidence": "«Cuando la fila avanzó, él avanzó» y la panadera «le mostró un pan»."
+    }
+  },
+  {
+    "title": "La cinta azul",
+    "genre": "Misterio",
+    "passage": "El lunes desapareció la cinta azul del cajón de la clase. Abril vio la misma cinta atada al mango de una regadera de jardín. En el cajón quedaba una nota de León: «Si no marco mi regadera de jardín, siempre tomo la de la otra clase».",
+    "warm": {
+      "question": "¿Dónde encontró Abril la cinta?",
+      "answer": "En el mango de una regadera de jardín.",
+      "evidence": "«Abril vio la misma cinta atada al mango de una regadera de jardín»."
+    },
+    "stretch": {
+      "question": "¿Para qué usó probablemente León la cinta?",
+      "answer": "La usó como marca para distinguir su regadera de la de la otra clase.",
+      "evidence": "«Si no marco mi regadera de jardín, siempre tomo la de la otra clase»."
+    }
+  },
+  {
+    "title": "Una semilla viajera",
+    "genre": "Naturaleza",
+    "passage": "En el campo, un perro volvió cubierto de frutos secos de una planta. Los frutos tenían ganchitos que se enredaban en el pelo. Uno se le cayó al perro cerca de la casa, lejos del lugar donde se le pegó. Dentro del fruto había una semilla.",
+    "warm": {
+      "question": "¿Qué había dentro del fruto?",
+      "answer": "Una semilla.",
+      "evidence": "«Dentro del fruto había una semilla»."
+    },
+    "stretch": {
+      "question": "¿Cuál es la idea principal?",
+      "answer": "Un animal puede transportar semillas a otros lugares sin darse cuenta.",
+      "evidence": "Los ganchitos se enredaron en el pelo y un fruto cayó «lejos del lugar donde se le pegó»."
+    }
+  },
+  {
+    "title": "Un dragón en el buzón",
+    "genre": "Cuento divertido",
+    "passage": "Luz dibujó un dragón para su vecina y lo metió en el buzón. Al día siguiente encontró un dibujo de un caballero que le ofrecía una galleta al dragón. Luz respondió con un dibujo de los dos tomando chocolate. La semana siguiente el buzón parecía contar una historia sin palabras.",
+    "warm": {
+      "question": "¿Qué dibujó Luz primero?",
+      "answer": "Un dragón.",
+      "evidence": "«Luz dibujó un dragón para su vecina»."
+    },
+    "stretch": {
+      "question": "¿Cómo llegaron a contar una historia juntas sin escribirla?",
+      "answer": "Se turnaron para dibujar y cada dibujo continuó lo que había empezado el anterior: primero el dragón, después la galleta, luego el chocolate.",
+      "evidence": "Tras el dragón, apareció «un caballero que le ofrecía una galleta» y Luz respondió «con un dibujo de los dos tomando chocolate»."
+    }
+  },
+  {
+    "title": "El ruido bajo la silla",
+    "genre": "Misterio",
+    "passage": "Durante la lectura, se oyó un golpecito bajo la silla de Nico cada vez que movía el pie. Cuando levantó el zapato, no sonó nada. Una ficha de metal estaba pegada a la suela con un trocito de cinta.",
+    "warm": {
+      "question": "¿Qué tenía Nico pegado a la suela?",
+      "answer": "Una ficha de metal.",
+      "evidence": "«Una ficha de metal estaba pegada a la suela»."
+    },
+    "stretch": {
+      "question": "¿Qué causa del ruido apoya mejor el texto?",
+      "answer": "La ficha de metal probablemente golpeaba el piso cuando Nico movía el pie.",
+      "evidence": "El ruido se oía «cada vez que movía el pie» y al levantar el zapato «no sonó nada»."
+    }
+  },
+  {
+    "title": "Hielos en la cocina",
+    "genre": "Naturaleza",
+    "passage": "Para una prueba, Tomás puso dos cubos de hielo del mismo tamaño en platos iguales. Dejó un plato junto a la ventana, al sol, y el otro a la sombra. El cubo junto a la ventana se derritió primero. Tomás anotó lo que vio.",
+    "warm": {
+      "question": "¿En qué plato se derritió antes el hielo?",
+      "answer": "En el plato junto a la ventana, al sol.",
+      "evidence": "«El cubo junto a la ventana se derritió primero»."
+    },
+    "stretch": {
+      "question": "¿Por qué usó Tomás cubos del mismo tamaño y platos iguales?",
+      "answer": "Para que el tamaño y los platos no fueran diferencias entre las dos pruebas. La diferencia que quería comparar era el lugar.",
+      "evidence": "Eran «dos cubos de hielo del mismo tamaño en platos iguales», pero un plato quedó «al sol» y el otro «a la sombra»."
+    }
+  },
+  {
+    "title": "La carrera de las tazas",
+    "genre": "Cuento divertido",
+    "passage": "Para el juego, cada equipo debía llevar una taza llena de agua hasta una línea. Raúl salió corriendo y cruzó primero, pero llegó con la taza casi vacía. Adela dio pasos cortos. Llegó después, con más agua. Ganaba el equipo que conservara más agua.",
+    "warm": {
+      "question": "¿Quién cruzó la línea primero?",
+      "answer": "Raúl.",
+      "evidence": "«Raúl salió corriendo y cruzó primero»."
+    },
+    "stretch": {
+      "question": "¿Por qué llegar primero no bastó para que ganara Raúl?",
+      "answer": "Se premiaba conservar más agua, no llegar primero. Raúl llegó con poca agua y Adela conservó más.",
+      "evidence": "«Llegó con la taza casi vacía» y «ganaba el equipo que conservara más agua»."
+    }
+  },
+  {
+    "title": "La maceta que cambió de lugar",
+    "genre": "Misterio",
+    "passage": "A mediodía, la maceta del pasillo ya no estaba en su sitio. Celia encontró tierra en el alféizar y vio la maceta allí. Al lado había un cartel hecho por su compañero: «Esta planta necesita más luz». Por esa ventana entraba el sol.",
+    "warm": {
+      "question": "¿Dónde estaba la maceta a mediodía?",
+      "answer": "En el alféizar, junto a la ventana.",
+      "evidence": "«Celia encontró tierra en el alféizar y vio la maceta allí»."
+    },
+    "stretch": {
+      "question": "¿Por qué alguien pudo haber movido la planta?",
+      "answer": "Para darle más luz; la ventana dejaba entrar el sol y el cartel indicaba que la planta lo necesitaba.",
+      "evidence": "«Esta planta necesita más luz». «Por esa ventana entraba el sol»."
+    }
+  },
+  {
+    "title": "La cubierta seca",
+    "genre": "Naturaleza",
+    "passage": "Las hojas que cayeron al patio estaban secas y crujientes. Eva cubrió un poco de tierra con ellas y dejó otro montoncito de tierra al aire. Al día siguiente, la tierra bajo las hojas seguía húmeda. La tierra sin cubrir estaba seca.",
+    "warm": {
+      "question": "¿Con qué cubrió Eva un poco de tierra?",
+      "answer": "Con hojas secas.",
+      "evidence": "«Eva cubrió un poco de tierra con ellas», es decir, con las hojas secas."
+    },
+    "stretch": {
+      "question": "¿Qué sugiere la prueba de Eva sobre la tierra cubierta?",
+      "answer": "En esta prueba, cubrir la tierra con hojas ayudó a que conservara la humedad.",
+      "evidence": "«La tierra bajo las hojas seguía húmeda. La tierra sin cubrir estaba seca»."
+    }
+  },
+  {
+    "title": "La orquesta de cucharas",
+    "genre": "Cuento divertido",
+    "passage": "Iván y Sofía querían tocar juntos, pero tenían una sola maraca. Iván agitó la maraca y Sofía golpeó dos cucharas de madera. Al principio cada uno iba a su ritmo. Luego Sofía marcó un pulso lento e Iván lo siguió. Al final, el abuelo pidió otra canción.",
+    "warm": {
+      "question": "¿Qué usó Sofía como instrumento?",
+      "answer": "Dos cucharas de madera.",
+      "evidence": "«Sofía golpeó dos cucharas de madera»."
+    },
+    "stretch": {
+      "question": "¿Qué resolvió el problema de tocar a ritmos distintos?",
+      "answer": "Compartieron un pulso: Sofía lo marcó e Iván lo siguió. No les hizo falta tener el mismo instrumento.",
+      "evidence": "«Sofía marcó un pulso lento e Iván lo siguió»."
+    }
+  },
+  {
+    "title": "La caja sin nombre",
+    "genre": "Misterio",
+    "passage": "La maestra encontró una caja cerrada sin nombre. Adentro había un dibujo del cielo y tres lápices plateados. A la hora de arte, Inés buscó sus tres lápices plateados y dijo que recordaba haberlos guardado junto a su dibujo del cielo.",
+    "warm": {
+      "question": "¿Cuántos lápices había dentro de la caja?",
+      "answer": "Tres lápices.",
+      "evidence": "«Adentro había un dibujo del cielo y tres lápices plateados»."
+    },
+    "stretch": {
+      "question": "¿De quién es probablemente la caja? ¿Por qué coincidir en dos detalles es mejor que coincidir en uno?",
+      "answer": "Probablemente es de Inés. Alguien más podría tener lápices plateados, pero Inés también mencionó el mismo número y el dibujo del cielo.",
+      "evidence": "Inés buscó «sus tres lápices plateados» y dijo que estaban «junto a su dibujo del cielo»."
+    }
+  },
+  {
+    "title": "De la flor a la abeja",
+    "genre": "Naturaleza",
+    "passage": "Una abeja se posó en una flor para buscar néctar. Un poco de polen, un polvo fino, quedó pegado a su cuerpo. Cuando la abeja llegó a otra flor de la misma planta, parte del polen quedó allí. La abeja no necesitó llevarlo a propósito.",
+    "warm": {
+      "question": "¿Qué buscaba la abeja en la flor?",
+      "answer": "Néctar.",
+      "evidence": "«Una abeja se posó en una flor para buscar néctar»."
+    },
+    "stretch": {
+      "question": "¿Qué explica la frase «no necesitó llevarlo a propósito»?",
+      "answer": "La abeja no intentaba transportar el polen. Una parte se le pegó y se desprendió al visitar otra flor.",
+      "evidence": "El polen «quedó pegado a su cuerpo» y «parte del polen quedó» en la otra flor."
+    }
+  },
+  {
+    "title": "Solo un poquito de harina",
+    "genre": "Cuento divertido",
+    "passage": "La receta pedía una pizca de harina para que la masa no se pegara a la mesa. Mateo espolvoreó apenas lo que podía tomar entre dos dedos. Su primo volcó media taza sobre su parte de la masa. Cuando levantó las manos, parecía llevar dos guantes blancos.",
+    "warm": {
+      "question": "¿Qué parte del cuerpo parecía cubierta con guantes?",
+      "answer": "Las manos del primo de Mateo.",
+      "evidence": "«Cuando levantó las manos, parecía llevar dos guantes blancos»."
+    },
+    "stretch": {
+      "question": "¿Qué significa «una pizca»? ¿Qué parte te lo ayuda a entender?",
+      "answer": "Una cantidad muy pequeña. Mateo usó solo lo que podía agarrar entre dos dedos, no media taza.",
+      "evidence": "«Mateo espolvoreó apenas lo que podía tomar entre dos dedos»."
+    }
+  },
+  {
+    "title": "Una huella de pintura",
+    "genre": "Misterio",
+    "passage": "Mara pintó un cartel sobre cartón. Al moverlo, encontró un cuadrado sin pintar en una esquina. El bote cerrado tenía pintura fresca en el fondo. Su base cuadrada encajaba justo en la parte sin pintar.",
+    "warm": {
+      "question": "¿Qué forma tenía la base del bote?",
+      "answer": "Era cuadrada.",
+      "evidence": "«Su base cuadrada encajaba justo en la parte sin pintar»."
+    },
+    "stretch": {
+      "question": "¿Qué pasó probablemente mientras Mara pintaba?",
+      "answer": "El bote estaba sobre esa parte del cartel y la cubrió. La base encaja y tenía pintura fresca.",
+      "evidence": "«Su base cuadrada encajaba justo en la parte sin pintar» y el bote tenía «pintura fresca en el fondo»."
+    }
+  },
+  {
+    "title": "La rampa de la biblioteca",
+    "genre": "Cómo funciona",
+    "passage": "En la biblioteca hay una escalera corta y, al lado, una rampa que llega a la misma puerta. Mar lleva un carrito con libros desde la acera hasta la biblioteca. Con la rampa puede subir sin levantar el carrito peldaño por peldaño. La rampa también tiene una baranda para agarrarse.",
+    "warm": {
+      "question": "¿Qué lleva Mar en el carrito?",
+      "answer": "Libros.",
+      "evidence": "«Mar lleva un carrito con libros»."
+    },
+    "stretch": {
+      "question": "¿En qué se parecen y en qué se diferencian los dos caminos?",
+      "answer": "Ambos llevan a la misma puerta. Uno tiene peldaños y el otro sube de forma continua, así que se puede usar con un carrito.",
+      "evidence": "La rampa «llega a la misma puerta» y permite subir «sin levantar el carrito peldaño por peldaño»."
+    }
+  },
+  {
+    "title": "La invitación del robot",
+    "genre": "Cuento divertido",
+    "passage": "Eva hizo una invitación para una fiesta de robots. Su hermano pequeño no sabía leer todas las palabras. Eva añadió un dibujo de un robot, un pastel con velas y una flecha hacia el jardín. Él vio el papel, buscó su casco de cartón y salió al jardín.",
+    "warm": {
+      "question": "¿Adónde apuntaba la flecha?",
+      "answer": "Hacia el jardín.",
+      "evidence": "«Una flecha hacia el jardín»."
+    },
+    "stretch": {
+      "question": "¿Qué trabajo hicieron los dibujos en la invitación?",
+      "answer": "Le dieron pistas al hermano sobre la fiesta y dónde era, aunque no pudiera leer todas las palabras.",
+      "evidence": "No sabía leer todas las palabras, pero al ver el papel «buscó su casco de cartón y salió al jardín»."
+    }
+  },
+  {
+    "title": "El reloj del pasillo",
+    "genre": "Misterio",
+    "passage": "A las tres, el reloj del pasillo marcaba las dos y diez. Hugo regresó media hora después. Aún marcaba las dos y diez, pero el reloj de la biblioteca sí había avanzado. Hugo le dejó una nota a la encargada.",
+    "warm": {
+      "question": "¿Qué hora marcaba el reloj del pasillo las dos veces que Hugo lo miró?",
+      "answer": "Las dos y diez.",
+      "evidence": "«Aún marcaba las dos y diez»."
+    },
+    "stretch": {
+      "question": "Sin quitar el reloj de la pared, ¿cómo supo Hugo que no estaba avanzando?",
+      "answer": "Lo miró dos veces. Pasó media hora y el otro reloj avanzó, pero este no cambió.",
+      "evidence": "«Hugo regresó media hora después. Aún marcaba las dos y diez»."
+    }
+  },
+  {
+    "title": "Un mapa para el parque",
+    "genre": "Cómo funciona",
+    "passage": "En el mapa del parque, cada triángulo verde indica un árbol grande y cada círculo azul indica una fuente. La leyenda, en la esquina del mapa, explica estos símbolos. Ana busca una fuente cerca de un árbol. Encuentra un círculo azul justo al lado de un triángulo verde.",
+    "warm": {
+      "question": "¿Qué representa un círculo azul?",
+      "answer": "Una fuente.",
+      "evidence": "«Cada círculo azul indica una fuente»."
+    },
+    "stretch": {
+      "question": "¿Qué significa «leyenda» en este texto?",
+      "answer": "Es la parte del mapa que explica qué quiere decir cada símbolo. Aquí no significa un cuento.",
+      "evidence": "«La leyenda, en la esquina del mapa, explica estos símbolos»."
+    }
+  },
+  {
+    "title": "Un desfile muy lento",
+    "genre": "Cuento divertido",
+    "passage": "El desfile del barrio tenía bicicletas, patines y un carrito adornado con flores. A mitad de la cuadra, a Emi se le salió un zapato. Quienes iban delante frenaron y quienes venían detrás bajaron de sus bicicletas. Emi se puso el zapato. El desfile siguió más despacio y todos llegaron juntos.",
+    "warm": {
+      "question": "¿Qué se le salió a Emi?",
+      "answer": "Un zapato.",
+      "evidence": "«A Emi se le salió un zapato»."
+    },
+    "stretch": {
+      "question": "¿Qué valor parece más importante para el grupo: ir rápido o seguir juntos? ¿Por qué?",
+      "answer": "Seguir juntos. En lugar de dejar a Emi atrás, frenaron y al final todos llegaron juntos.",
+      "evidence": "«Quienes iban delante frenaron» y «todos llegaron juntos»."
+    }
+  }
+];
+
+</script>
+<script>
+/* Schoolhouse Studio: locally generated pencil-and-paper math activities. */
+(() => {
+'use strict';
+const choose = (a, random=Math.random) => a[Math.floor(random()*a.length)];
+const digits = n => String(n).split('').map(Number);
+const addInfo = (a,b) => {
+ const ad=digits(a),bd=digits(b),carry=[0,0,0,0],steps=[];
+ for(let i=0;i<Math.max(ad.length,bd.length);i++){
+  const x=ad[ad.length-1-i]||0,y=bd[bd.length-1-i]||0,t=x+y+carry[i];
+  carry[i+1]=Math.floor(t/10);steps.push({x,y,extra:carry[i],total:t,keep:t%10});
+ }
+ return {a,b,answer:a+b,carry,steps};
+};
+const times=(five=false)=>Array.from({length:12},(_,i)=>Array.from({length:five?12:2},(_,j)=>[i+1,j*(five?5:30)])).flat();
+const digital=([h,m])=>h+':'+String(m).padStart(2,'0');
+const angles=([h,m])=>[h%12*30+m/2,m*6];
+const place=(angle,r)=>[60+Math.sin(angle*Math.PI/180)*r,60-Math.cos(angle*Math.PI/180)*r];
+const handText=(angle)=>angle%30===0?'points to '+(angle===0?12:angle/30):'lies between '+(Math.floor(angle/30)||12)+' and '+(Math.floor(angle/30)+1);
+const clock=([h,m])=>{
+ const [hour,minute]=angles([h,m]);
+ const [hx,hy]=place(hour,29),[mx,my]=place(minute,41);
+ const marks=Array.from({length:60},(_,i)=>{
+  const [x,y]=place(i*6,55),[x2,y2]=place(i*6,i%5===0?51:53);
+  return '<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke-width="'+(i%5===0?1.7:.65)+'"/>';
+ }).join('');
+ const numbers=Array.from({length:12},(_,i)=>{
+  const [x,y]=place(i*30,43);return '<text x="'+x+'" y="'+(y+3.1)+'">'+(i||12)+'</text>';
+ }).join('');
+ return '<svg class="ms-clock" viewBox="0 0 120 120" role="img" aria-label="Analog clock. Short hour hand '+handText(hour)+'. Long minute hand '+handText(minute)+'."><circle cx="60" cy="60" r="58" fill="#fff9e9" stroke="#467064" stroke-width="2"/><g stroke="#42675d">'+marks+'</g><g fill="#254d42" text-anchor="middle" font-size="8.8" font-weight="750">'+numbers+'</g><line x1="60" y1="60" x2="'+hx+'" y2="'+hy+'" stroke="#214d3c" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="60" x2="'+mx+'" y2="'+my+'" stroke="#a4462d" stroke-width="2.7" stroke-linecap="round"/><circle cx="60" cy="60" r="3.4" fill="#214d3c"/></svg>';
+};
+const style=`<style>
+.ms-root button{min-height:48px}.ms-root .ms-modes,.ms-root .ms-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0}
+.ms-root .ms-card{background:#fff9ed;color:#163b32;border:1px solid #93b2a3;border-radius:14px;padding:clamp(.85rem,3vw,1.6rem);margin-block:1rem}
+.ms-root h2{margin:.15em 0}.ms-root h3{font-size:clamp(1.2rem,3vw,1.55rem);margin:.1em 0 .5em}
+.ms-root p{margin:.5em 0}.ms-root .ms-feedback:empty,.ms-root .ms-model:empty{display:none}
+.ms-root .ms-feedback,.ms-root .ms-model{padding:.6rem .8rem;background:#e7f1e4;border-radius:.6rem;margin-top:.75rem;white-space:pre-line}
+.ms-root .ms-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;max-width:37rem;margin:.8rem 0}
+.ms-root .ms-opt{display:grid;justify-items:center;align-items:center;min-width:0}.ms-root .ms-opt[aria-pressed=true]{outline:2px solid #286243;outline-offset:1px}
+.ms-root .ms-clock{width:min(100%,11rem);height:auto;display:block}.ms-root .ms-opt .ms-clock{width:min(100%,8rem)}
+.ms-root .ms-time{font-weight:850;font-size:clamp(2rem,6vw,3.4rem);font-variant-numeric:tabular-nums}
+.ms-root .ms-addition{display:inline-grid;grid-template-columns:repeat(4,minmax(1.3ch,auto));font:700 clamp(1.4rem,5vw,2.35rem)/1.25 ui-monospace,monospace;gap:0 .4rem;text-align:center;align-items:end;padding:.3rem .7rem}
+.ms-root .ms-label{font:650 .72rem/1.15 system-ui,sans-serif}.ms-root .ms-under{border-bottom:2px solid #305949}.ms-root .ms-carry{font-size:.52em;color:#9b412f;min-height:1.25em}
+.ms-root label{display:block;font-weight:700;margin:.65rem 0 .15rem}.ms-root input{width:min(9rem,100%);font:inherit;min-height:48px;padding:.5rem;border:1px solid #66897b;border-radius:8px;background:white}.ms-root .ms-form button{margin:.25rem 0 .25rem .25rem}
+.ms-root .ms-paper{font-size:.96rem;color:#375d50;padding-inline-start:.65rem;border-inline-start:3px solid #b09d61}
+</style>`;
+const addGrid=(q,solved=false)=>{
+ const row=(num,under,sign,val='')=>[sign,...('   '+num).slice(-3).split('')].map(x=>'<span '+(under?'class="ms-under"':'')+'>'+((x.trim()||val)||'&nbsp;')+'</span>').join('');
+ const carry=[0,q.carry[2],q.carry[1],0].map(x=>'<span class="ms-carry">'+(solved&&x?x:'&nbsp;')+'</span>').join('');
+ return '<div class="ms-addition" role="img" aria-label="'+q.a+' plus '+q.b+(solved?' equals '+q.answer:'')+'"><span></span><span class="ms-label">Hundreds</span><span class="ms-label">Tens</span><span class="ms-label">Ones</span>'+carry+row(q.a,false,'')+row(q.b,true,'+')+row(solved?q.answer:'???',false,'')+'</div>';
+};
+function mount(host){
+ if(!host||host.dataset.msMounted==='yes') return;
+ host.dataset.msMounted='yes';host.classList.add('ms-root');
+ host.innerHTML=style+'<h2>Math Skills</h2><div class="ms-modes" aria-label="Math skill"><button type="button" data-skill="add">Carry a ten</button><button type="button" data-skill="clock">Read a clock</button></div><div class="ms-modes" data-levels></div><section class="ms-card" aria-label="Practice problem"><h3 tabindex="-1" data-title></h3><div data-task></div><p class="ms-paper" data-paper></p><form data-form class="ms-form"><label>Write your total, then type it here <input autocomplete="off" inputmode="numeric" maxlength="4" type="text"></label><button type="submit">Check answer</button></form><div class="ms-options" data-options></div><div class="ms-actions"><button type="button" data-hint>Hint</button><button type="button" data-reveal>Show how</button><button type="button" data-next>Another problem</button></div><p class="ms-feedback" data-feedback role="status"></p><p class="ms-model" data-model role="status"></p></section>';
+ const $=s=>host.querySelector(s),task=$('[data-task]'),options=$('[data-options]'),form=$('[data-form]'),input=$('input'),feedback=$('[data-feedback]'),model=$('[data-model]'),title=$('[data-title]');
+ let skill='add',addWide=false,clockFive=false, askClock=false,q=null,solved=false,step=0;
+ function addPick(){
+  const eligible=[];
+  for(let a=addWide?101:11;a<=(addWide?649:89);a++){
+   if(addWide && a%3!==0) continue;
+   for(let b=addWide?103:12;b<=(addWide?998-a:99-a);b+=addWide?19:1){
+    const result=addInfo(a,b);
+    if((addWide?result.carry[1]+result.carry[2]===2:result.carry[1]===1)
+     && !(q && q.a===a && q.b===b)) eligible.push(result);
+   }
+  }
+  return choose(eligible);
+ }
+ function clockPick(reverse){
+  const pool=times(clockFive), old=q&&q.time;
+  const time=choose(pool.filter(t=>!old||digital(t)!==digital(old))), [h,m]=time;
+  const alternate=[h===12?1:h+1,m], minuteSwap=[h,m===30?0:30];
+  const otherFive=[h,(m+5)%60];
+  const mixed=[time,alternate,minuteSwap,clockFive&&m!==25?otherFive:[h===1?12:h-1,m]];
+  for(let i=mixed.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mixed[i],mixed[j]]=[mixed[j],mixed[i]];}
+  return {time,mixed,reverse};
+ }
+ function levels(){
+  const labels=skill==='add'?['Two-digit numbers','Three-digit numbers']:['Hour & half hour','Five-minute steps'];
+  const state=skill==='add'?addWide:clockFive;
+  $('[data-levels]').innerHTML=labels.map((label,i)=>'<button type="button" data-level="'+i+'" aria-pressed="'+(i===Number(state))+'">'+label+'</button>').join('');
+  for(const button of host.querySelectorAll('[data-level]'))button.onclick=()=>{
+   const value=button.dataset.level==='1';
+   if(skill==='add')addWide=value;else clockFive=value;
+   levels();next();
+   host.querySelector('[data-level="'+Number(value)+'"]').focus();
+  };
+ }
+ function render(){
+  if(skill==='add'){task.innerHTML=addGrid(q,solved);return;}
+  task.innerHTML=q.reverse?'<div class="ms-time">'+digital(q.time)+'</div>':clock(q.time);
+ }
+ function next(focus=false){
+  solved=false;step=0;
+  for(const b of host.querySelectorAll('[data-skill]')) b.setAttribute('aria-pressed',String(b.dataset.skill===skill));
+  feedback.textContent='';model.textContent='';options.replaceChildren();input.value='';
+  input.disabled=false;form.querySelector('button').disabled=false;
+  $('[data-hint]').disabled=false;$('[data-reveal]').disabled=false;
+  form.hidden=skill!=='add';options.hidden=skill==='add';
+  if(skill==='add'){
+   q=addPick();title.textContent='Add the numbers in columns';
+   $('[data-paper]').textContent='Pencils ready? Copy the problem on paper. Line up the ones, tens, and hundreds.';
+  }else{
+   q=clockPick(askClock);askClock=!askClock;
+   title.textContent=q.reverse?'Which clock shows this digital time?':'What time is on this clock?';
+   $('[data-paper]').textContent=q.reverse?'On paper, draw two hands to match the time before you choose.':'On paper, write the hour and minutes before you choose.';
+   for(const t of q.mixed){
+    const b=document.createElement('button');b.type='button';b.className='ms-opt';
+    if(q.reverse)b.innerHTML=clock(t);else b.textContent=digital(t);
+    b.onclick=()=>{
+     if(solved)return;
+     if(digital(t)===digital(q.time)){
+      b.setAttribute('aria-pressed','true');finish(true);
+     }else{
+      b.disabled=true;feedback.textContent='Not quite. Start with the short hand, then check the long hand.';
+      options.querySelector('button:not(:disabled)')?.focus();
+     }
+    };options.append(b);
+   }
+  }
+  render();if(focus)title.focus();
+ }
+ const carryPlaces=['ten','hundred','thousand'];
+ const sourcePlaces=['ones','tens','hundreds'];
+ function additionExplanation(){
+  return q.steps.map((s,i)=>{
+   const equation=s.x+' + '+s.y+(s.extra?' + '+s.extra+' carried':'')+' = '+s.total+'.';
+   return sourcePlaces[i][0].toUpperCase()+sourcePlaces[i].slice(1)+': '+equation+(s.total>=10?' Write '+s.keep+' in the '+sourcePlaces[i]+' column and move 1 '+carryPlaces[i]+' to the next column.':'');
+  }).join('\n')+'\nTotal: '+q.answer+'.';
+ }
+ function clockExplanation(){
+  const [h,m]=q.time,min=m===0?12:m/5;
+  return 'The short hand '+(m===0?'points to ':'has passed ')+h+'. The long hand points to '+min+
+   ', so '+(m===0?'it’s right on the hour.':'count by fives to '+m+' minutes past.')+' The time is '+digital(q.time)+'.';
+ }
+ function finish(correct=false){
+  solved=true;feedback.textContent=correct?'You got it! Show how you figured it out.':'Show someone your paper and compare how you worked it out.';
+  model.textContent=skill==='add'?additionExplanation():clockExplanation();
+  input.disabled=true;form.querySelector('button').disabled=true;
+  for(const b of options.querySelectorAll('button'))b.disabled=true;
+  $('[data-hint]').disabled=true;$('[data-reveal]').disabled=true;
+  render();$('[data-next]').focus();
+ }
+ form.onsubmit=e=>{
+  e.preventDefault();if(solved)return;
+  if(!/^\d{1,4}$/.test(input.value.trim())){
+   feedback.textContent='Enter just the digits in your total.';return;
+  }
+  if(Number(input.value)===q.answer)finish(true);
+  else{feedback.textContent='Try again. Check the ones first. Did you remember to add the carried 1?';input.focus();}
+ };
+ $('[data-hint]').onclick=()=>{
+  if(skill==='add'){
+   const prompts=['Start with the ones on the right. What do those two digits add to?',
+    'If the ones make ten or more, trade ten ones for one ten. Write the leftover ones below.',
+    addWide?'Add the tens, including the carried ten. If you make ten tens, trade them for one hundred.':'Add the tens, including the extra ten you carried.'];
+   model.textContent=prompts[Math.min(step++,prompts.length-1)];
+  }else{
+   const prompts=['The short hand shows the hour. Between two numbers? Use the hour it has already passed.',
+    'The long hand shows minutes. Start at 12 and count by fives; 12 means zero minutes past.'];
+   model.textContent=prompts[Math.min(step++,prompts.length-1)];
+  }
+ };
+ $('[data-next]').onclick=()=>next(true);$('[data-reveal]').onclick=()=>finish();
+ for(const b of host.querySelectorAll('[data-skill]'))b.onclick=()=>{if(skill===b.dataset.skill)return;skill=b.dataset.skill;levels();next();};
+ levels();next();
+}
+window.SchoolhouseMathSkills={mount,addInfo,angles,digital,times,clock};
+})();
+
+</script>
 <script>
 'use strict';
 const by=id=>document.getElementById(id);
@@ -73,39 +613,52 @@ const visited={warm:new Set(),stretch:new Set()};
 let level='warm', index=0, current, locked=false;
 const on=(id, fn)=>by(id).addEventListener('click',fn);
 function mode(view,focus=true){
- const isTeacher=view==='teacher', isStory=view==='story';
- by('game').hidden=view!=='math';by('controls').hidden=view!=='math';by('teacher').hidden=!isTeacher;by('story').hidden=!isStory;
- by('play').setAttribute('aria-pressed',view==='math');by('teach').setAttribute('aria-pressed',isTeacher);by('storyMode').setAttribute('aria-pressed',isStory);
+ const isTeacher=view==='teacher', isSpanish=view==='spanish', isStory=view==='story'||isSpanish,isSkills=view==='skills';
+ by('game').hidden=view!=='math';by('controls').hidden=view!=='math';by('teacher').hidden=!isTeacher;by('story').hidden=!isStory;by('mathSkills').hidden=!isSkills;
+ by('play').setAttribute('aria-pressed',view==='math');by('teach').setAttribute('aria-pressed',isTeacher);by('storyMode').setAttribute('aria-pressed',view==='story');by('skillsMode').setAttribute('aria-pressed',isSkills);by('spanishMode').setAttribute('aria-pressed',isSpanish);
  by('numberTools').hidden=isStory;
  by('scratchTitle').textContent=isStory?'Detective notes':'Scratchpad';
  by('scratchText').textContent=isStory?'Draw or jot a clue you noticed.':'Use your finger or a mouse to work it out.';
- if(isStory)drawStory();
- if(focus)by(isTeacher?(by('present').hidden?'teacherTitle':'customClue'):isStory?'storyTitle':'title').focus();
+ if(isStory){storyLanguage=isSpanish?'es':'en';drawStory();}
+ if(focus)by(isTeacher?(by('present').hidden?'teacherTitle':'customClue'):isStory?'storyTitle':isSkills?'mathSkills':'title').focus();
 }
 const stories = [["Wet Paw Prints","On a dry morning, Rosa filled the dog's water bowl beside the back mat. The bowl tipped. Wet paw prints then led from the mat to the couch, where a dog with wet paws slept.","Where did the prints end?","At the couch. The prints “led from the mat to the couch.”","What probably made the dog's paws wet?","Water from the tipped bowl. The morning was dry, but the bowl tipped on the mat where the prints began."],["The Crooked Arrow","A paper arrow pointed left above the library door. Sam followed it and found the gym. He returned and noticed the arrow had been taped upside down. After he turned it the right way up, it pointed toward the library.","Where did Sam go first?","The gym. The story says Sam “followed it and found the gym.”","Why did flipping the sign help?","Turning the upside-down sign changed the direction of its arrow, so it could point toward the library."],["Night Shift","A moth rested beside the porch light. When Dad switched it off, the moth fluttered away. The next evening, the moth returned after the porch light came on.","Put these in order: the moth came back, the light went out, the moth left.","The light went out, the moth left, and the moth came back the next evening.","Which detail suggests the light mattered to this moth?","It left when the light went off and returned after it came on. That hints at a connection, though it doesn't prove what every moth does."],["The Quiet Bell","Noah shook the class bell, but it made only a soft tap. He peeked inside. Someone had wrapped the little metal piece in a piece of felt. When Noah removed the felt, the bell rang again.","In this story, what does it mean to ‘muffle’ the bell?","Making a sound quieter. With felt the bell made a soft tap, and it rang again after Noah removed the felt.","How did Noah find out what was muffling the bell?","He noticed the felt and removed it. The ringing came back after that one change."],["Moon on the Move","On the walk home, Asha thought the moon was following her. A nearby fence post seemed to slide past as she walked, but the moon barely shifted. Her aunt said faraway objects look as though they move less when we take a few steps.","What nearby thing seemed to slide past?","A fence post. Asha saw it pass as she walked.","Why did the moon seem to follow her?","It hardly shifted in her view because it was much farther away than the fence post. Her aunt explains that faraway objects appear to move less."],["The Giant Sandwich","Leo promised the biggest sandwich in town. He put one tiny pickle on a cracker and called for a measuring tape. Then he grinned and held the cracker right next to a toy person.","Why does the author wait until the end to show the toy person?","It sets up a surprise. The reader first pictures an enormous sandwich and then learns it only looks big next to a toy.","Why might Leo call it the biggest sandwich?","He's joking that it's huge for the toy person. The toy is his comparison, not a real customer."],["Mud Recipe","The instructions for a backyard mud pie were simple: add one scoop of water to the dusty soil. Tess poured in a cup all at once. The pie spread into a puddle. Her next try used one small scoop, and it kept its shape.","What happened to the first mud pie?","It spread into a puddle.","Why did Tess use a scoop on the second try?","The first batch became too runny when she used a full cup. The smaller scoop let the mud hold its shape."],["Tracks in Snow","Three short tracks led from the feeder: one toward a bush, one toward a branch, and one to a low stump. At the stump lay a trail of sunflower shells. Eli had put only whole sunflower seeds in the feeder.","What lay by the stump?","A trail of sunflower shells.","What probably happened on the stump?","A visitor probably opened seeds there. The feeder held whole seeds, but empty shells were at the stump."],["Blanket Fort","Emi built a blanket fort with two chairs. Every time her brother crawled in, the blanket pulled loose from one chair. Emi put a heavy dictionary over that corner. The next time he crawled in, the blanket stayed put.","What did Emi use to hold the blanket?","A heavy dictionary.","Why did she use it on one particular corner?","That was the corner that came loose each time. We know it was the right spot because the fort held after she weighed it down."],["The Cold Spoon","Grace put a metal spoon and a wooden spoon in the same bowl of cold water. Both cooled. When she touched them later, the metal felt colder. Her uncle said metal can carry heat away from a hand faster than wood can.","Which spoon felt colder?","The metal spoon.","Does feeling colder prove the metal was at a lower temperature?","No. Both had cooled in the same water, and metal can pull heat from your hand faster. The story doesn't give measured temperatures."],["Borrowed Crayons","The art table had three blue crayons at the start of class and none at the end. At cleanup, two children returned a blue crayon each. The last one rolled out when a teacher lifted a drawing pad.","Where was the last blue crayon?","Under the drawing pad. It rolled out when the teacher lifted the pad.","Why is it wrong to say three children took the crayons?","Only two were returned by children. The third turned up under the pad, and the story never says who put it there."],["Paper Bridge","Hana rested a flat piece of paper across two books. One coin made it sag. She folded the same paper into ridges and tried again. It held three coins without sagging.","What is the main idea of Hana's test?","Folding paper can help it carry more weight: the ridged paper held three coins, but the flat paper sagged under one.","What does using the same piece of paper help show?","The change was in its shape, not its material. The ridged bridge held three coins after the flat sheet sagged under one."],["The Missing Note","An envelope marked “Open after lunch” sat on the teacher's desk. At noon it was empty, but a note reading “Thank you!” hung from the class plant. A strip of tape on the plant matched one stuck to the envelope flap.","What did the note say?","“Thank you!”","Which clues link the note to the envelope?","The envelope was empty at noon, a note was nearby, and the tape on the plant matched tape on the envelope. Together they suggest a link, not certainty."],["Puddle Map","A puddle near the swings was gone by afternoon. A puddle under the slide was still there. Both had looked about the same size at breakfast, but the swings were in sunshine and the slide shaded the other puddle.","Which puddle lasted until afternoon?","The one under the slide.","What is one reasonable explanation for the difference?","Sun can warm the puddle by the swings and help water evaporate faster. The matching morning sizes and different shade are clues."],["The Tomato Contest","Kai brought a tomato shaped like a heart. Jo brought a bigger, round tomato. The judge chose Kai's for “Most Unusual” and Jo's for “Biggest.” Each went home with a ribbon.","How were Kai and Jo's tomatoes alike and different?","Both won ribbons. Kai's tomato was heart-shaped and won for its shape, while Jo's was round and won for its size.","Why could two different tomatoes both win?","The judge used two different rules: size for one ribbon and unusual shape for the other."],["Cloud in a Jar","On a hot day, Lina set a glass of ice water on a shelf. Tiny drops appeared on the outside. She poured the ice water into another glass, and the first glass still had drops outside. Her brother wiped those drops off with a cloth.","Where did the drops appear?","On the outside of the glass.","Why don't the outside drops need to have leaked through the glass?","There's a simpler explanation: water vapor in the air can cool and turn into droplets on cold glass. The drops were on the outside and could be wiped away."],["A Shell for Soup","The chef in a puppet show offered soup in a coconut shell. The first shell had a crack, so soup dripped onto the floor. The next shell had no crack. The puppet finally got to take a sip.","What was wrong with the first shell?","It had a crack.","How does the second shell help explain the spill?","The soup dripped from the cracked shell but stayed in the uncracked one, so the crack most likely let the soup escape."],["Wheels on Carpet","Milo pushed his toy car from the same starting line, with the same push, across wood and then across carpet. It rolled far across the wood and stopped sooner on the carpet.","What is the main point of this passage?","The surface can change how far a toy car rolls. It went farther on wood than on carpet after the same push.","Why does the story mention the same push and starting line?","That makes the surface the main change. It gives us better reason to think the carpet, not a weaker push, made the car stop sooner."],["The Paint Mix-Up","A jar labeled YELLOW stood beside a blue paint puddle. Bea stirred the jar with a clean stick, and the stick came out blue. In the next jar, labeled BLUE, the paint on a clean stick was yellow.","What color was inside the jar labeled YELLOW?","Blue. A clean stick came out blue.","What probably happened to the labels?","They were likely switched, because each jar held the color written on the other jar."],["Seashell Echo","Liv held a seashell to her ear in a noisy room and heard a rushing sound. She tried an empty cup, and it made a similar sound. Neither had water in it.","What other object made a rushing sound?","An empty cup.","What does the cup tell us about the claim that the shell holds ocean sounds?","An empty cup can sound similar without containing the ocean. The story gives evidence that a hollow shape and surrounding sound might explain it."],["The Bus Stop Hat","Owen's green hat blew off at the bus stop. He chased it until a fence caught it. On the ride home, he held it in his lap, even though the bus window was shut.","Where did the hat stop blowing?","At a fence.","Why might Owen have held it in his lap on the ride home?","He had just had to chase it, so he may have wanted to keep it safe. No one tells us exactly what he was thinking."],["Sprouting Socks","Two bean seeds were planted the same day. One pot was watered regularly, and the other was kept dry. Both had the same soil and sat on the same windowsill. Only the watered seed sprouted.","Which seed sprouted?","The one in the watered pot.","Which detail makes it fairer to compare the pots?","They had the same soil and light, so watering was the stated difference."],["The Door Contest","The class tried to close the same door two ways. Mia pushed near the hinge and had to push hard. She pushed near the handle, far from the hinge, and it moved with less effort.","Where was it easier to push?","Near the handle.","What can you infer about where to push a hinged door?","Pushing farther from the hinge can make the same door easier to move. Mia used the same door and changed the place she pushed."],["After the Parade","The parade ended and the marching band packed up. Sam stayed, scanning the ground. When he spotted a tiny brass button, he put it against an empty spot on his uniform. It was an exact match.","What happened just before Sam matched the button to his uniform?","He spotted a tiny brass button on the ground and picked it up to compare.","Why was Sam probably looking at the ground?","He likely wanted a lost uniform button. The button he found fit the empty spot exactly."],["The Tall Tale Hat","A rabbit at the school play bragged that its hat could hide a whole elephant. It turned the hat over, and a tiny elephant made of paper fell out. “I never said it had to be real,” the rabbit said.","Which came first: the rabbit made a claim or a paper elephant fell out?","The rabbit made the claim first, then turned over the hat.","How does the joke work?","People expect a real, huge elephant when the rabbit says “a whole elephant.” A paper elephant is a surprising way to make the words fit."],["Winter Feathers","A small bird puffed up on a cold rail. Later, on a sunny windowsill, its feathers lay flatter. A bird guide says fluffed feathers trap pockets of air close to a bird's body.","What does 'fluffed' mean here?","Puffed up rather than lying flat. The bird 'puffed up on a cold rail' but its feathers 'lay flatter' in the sun.","How might puffing up help in cold weather?","The guide says fluffed feathers trap air close to the bird. That layer helps slow heat loss."],["Library Cart Parade","Maya sorted books onto two carts by the marks on their spines: F for made-up stories and N for books about real things. She put a story about a dragon mayor on the F cart. A book showing how real bridges are built went on the other cart.","What is the main idea?","Maya sorted books by whether they were made-up or about real things. The dragon story and the bridge book show the rule.","Why did the bridge book go on the N cart?","It explains real bridges. The organizing rule is whether a book tells a made-up story or describes real things, not whether both books have pictures."],["The Slow Balloon","Ben rubbed a balloon on his sweater and held it beside a wall. It stuck for a while, then fell. A balloon that he had not rubbed fell right away.","What did Ben rub the balloon on?","His sweater.","Why compare it with a balloon he didn't rub?","It gives him a comparison. The rubbed one stuck for a time while the other fell, supporting the idea that rubbing helped it stick."],["Turtle Crossing","Mina saw a turtle cross a path toward a pond. She stopped her bike and waited. Her brother asked why. “If I ride around its front,” Mina said, “the turtle might pull in its head and take even longer.”","What did Mina do when she saw the turtle?","She stopped her bike and waited.","Why did she choose waiting over riding around the front?","She thought passing in front might scare the turtle and delay its crossing. Her own words give her reason."],["Bread on the Counter","Nia left one slice of bread on a plate and another in a sealed bag. Both sat on the same counter. The next day, the open slice felt drier than the one in the bag.","Which slice felt drier?","The one left on the plate.","Why might the bag change how the bread feels?","The sealed bag slows moisture from escaping into the room. The slices shared the same counter, but only one was covered."],["The Left-Hand Shelf","A classroom map put scissors on the shelf left of the sink. The right shelf held glue. When Omar stood facing the sink, he took a bottle from the right shelf, stopped, and reached left instead.","What was on the right shelf?","Glue.","Why did Omar reach left next?","He probably wanted scissors. The map marks the left shelf for scissors, and he stopped after picking up a bottle from the glue shelf."],["Treasure Under the Drum","A clue said, “I have a skin but no bones. You can make me sing with a stick.” On the stage were a drum, a wooden chair, and a trumpet. Zahra looked under the drum and found a gold paper star.","What did Zahra find?","A gold paper star.","How did the clue point to a drum?","A drum has a stretched head sometimes called its skin, and it makes sound when struck with a stick. The other objects don't fit both clues."],["A Garden of Shadows","At breakfast, the pole cast a long shadow across the garden. At noon, the shadow was shorter. The pole was in the same spot all day. Luca marked the shadow's tip with a stone each time.","When was the shadow shorter?","At noon.","Why wasn't a moving pole the cause?","The pole stayed in the same spot. The different lighting angle as the sun appeared to move explains why the shadow length changed."],["The Empty Wheelbarrow","Dad asked June to bring soil from the shed. The wheelbarrow came back empty, but June's small bucket was full. A narrow gap beside the shed door was too small for the wheelbarrow to fit.","What did June bring back full?","Her small bucket.","Why would a bucket be useful here?","The wheelbarrow wouldn't fit through the narrow gap. The smaller bucket could carry soil through the opening."],["Two Postcards","One postcard said, “I miss your lemon cake,” and the other said, “Meet me by the tallest tree.” Every card had been put in the wrong envelope. Grandma bakes lemon cake often; the hiking group had planned to find a tall tree.","Which group had planned to find a tree?","The hiking group.","Which postcard probably belongs with Grandma, and why?","The lemon-cake postcard. The story says Grandma often bakes it, so that message fits her better than the hiking meeting clue."],["The Ice Race","Two equal ice cubes started melting at the same time. One sat on a plate in the sun, and one sat on a plate in the shade. The sunny plate had only water first.","Which plate had only water first?","The plate in the sun.","Why does it matter that both cubes started the same size?","A smaller cube might melt sooner just because it has less ice. Starting with equal cubes makes sun versus shade the main difference described."],["Sound Behind the Stage","A recorded thunder sound played, but the audience could barely hear it. Ada discovered the speaker was behind a thick curtain. She moved it in front and replayed the same recording at the same volume. Now it sounded loud.","Where was the speaker at first?","Behind a thick curtain.","What evidence suggests the curtain made the difference?","Ada kept the recording and volume the same. The sound was louder once the curtain wasn't between the speaker and audience."],["The Round Window","At the model boat exhibit, Ana searched for a boat with a round window and two flags. One boat had a round window and one flag. A second had two flags and a square window. The last one had the round window and two flags.","How many flags were on the last boat?","Two.","Why wasn't the second boat the match?","It passed the flag clue but failed the window clue: its window was square instead of round."],["Crunch at Dawn","When Iris left for school, the grass felt crunchy. It had a white coating, but the sidewalk was dry. At noon, the grass was green and damp. Her dad said ice crystals can form on cold grass during the night.","What happened to the white grass between morning and noon?","It became green and damp. The white coating was only there in the morning.","What was it probably, and what happened to it?","Probably frost. The text mentions ice crystals forming on cold grass, and the later green, damp grass suggests they melted."],["The Longest Line","At a fair, the face-paint line had more people than the ring-toss line. But three workers painted faces and only one ran ring toss. Jo waited less for face paint, even after joining its longer line.","Which line looked longer?","Face painting.","Why could the longer line move faster?","Three workers could serve more than one person at once. The number of people waiting isn't the only thing that affects the wait."],["The Tiniest Museum","At home, Becca made a museum for small things. She labeled a pencil shaving “A Curl of Wood” and a smooth pebble “A River's Work.” Her best display was under a magnifying glass, so visitors could see the tiny lines on a feather.","What does 'display' mean here?","Something set out for guests to look at. Becca put a feather under a magnifying glass so visitors could see it closely.","How does the label “A River's Work” give the pebble a new meaning?","It invites visitors to think about how moving water might smooth a stone. The smooth pebble is the detail that makes that interpretation fit."],["The Seat with a View","Four seats were open at a puppet show. One was next to the door, one behind a tall grown-up, one by the noisy fan, and one in front near the stage. “My sister is little and wants to see the puppets,” Mateo said.","Where was the fan?","Beside one of the open seats.","Which seat would best meet Mateo's goal, and why?","The one in front near the stage. The text says his sister is little, and the nearby seat isn't described as blocked by a tall grown-up."],["The Lighthouse Flash","A model lighthouse flashed twice, paused, and repeated. The model alarm blinked three times without a pause between the first three blinks. Wren saw two quick blinks and then a pause.","How are the two flashing patterns different?","The lighthouse flashes twice, then pauses. The alarm blinks three times before any pause.","Which model most likely made the flashes?","The lighthouse model. Its two-flash-then-pause pattern matches what Wren saw, unlike the alarm's three quick blinks."],["A Desk for the Wind","At lunch, papers flew off a table outside. Eden put a pebble on one sheet and left the other alone. Another gust came; only the sheet without a pebble moved.","What did Eden put on a sheet?","A pebble.","What made the second gust a useful comparison?","Both sheets faced that same gust, but only one was weighed down. The one with a pebble stayed put."],["The Flower Stand","A stand charged two tokens for a red flower and three for a yellow one. A sign offered four tokens for a red-and-yellow pair. Nora wanted one of each and had exactly four tokens.","How many tokens was a yellow flower by itself?","Three.","Why did Nora have enough even though two plus three is five?","She could buy the pair for four. The sign gave a different price for buying the flowers together."],["Rain-or-Shine Club","The club planned a scavenger hunt in the park. When thunder started, the leader moved it to the gym and made new clues for spots inside. The teams still found ten items before the meeting ended.","What is the main idea of the story?","The club kept its hunt going by changing its plan when a storm started. It moved inside and used new clues.","What changed, and what stayed the same?","The rain plan changed the place and clues. It was still a scavenger hunt with teams finding items."],["The Painting Label","A label under a picture of a storm said “Quiet Morning.” The next label, “Thunder Over Town,” sat under a picture of a still pond at sunrise. Both cards had fallen earlier and been put back by a hurried helper.","What did the picture under “Quiet Morning” show?","A storm.","What is the simplest explanation for the two odd titles?","The helper likely swapped the labels. Each title fits the other picture, and both cards had fallen before being put back."],["Under the Leaf","An insect shelter had a dry space beneath a big leaf and a damp space beside a puddle. Just before a shower, an ant carrying a crumb hurried under the leaf. The crumb stayed dry.","What was the ant carrying?","A crumb.","How did the leaf probably help keep the crumb dry?","It sheltered the space beneath it from falling drops. The text says the ant went under before the shower and the crumb stayed dry."],["The Practice Line","A class was learning a small dance. Kai kept missing the last step when music played fast. The teacher slowed it down, and Kai got the step right several times. Later Kai tried with the faster music again.","What did the teacher change?","The speed of the music.","Why might slowing the music help even if the final performance is fast?","It gives Kai more time to practice the tricky step correctly before returning to the faster speed. Kai got it right several times while it was slower."],["The Sweater Signal","Two scarecrows wore matching straw hats. At breakfast they wore different sweaters: one red and one striped. After the windstorm, both hats had fallen off, but the striped sweater stood next to the peas, just as it had earlier.","Which tells what happened first: both hats fell off or the scarecrows had their hats on?","Both hats were on first. The text says they were wearing the hats before the storm.","What detail would help you identify the same scarecrow even without its hat?","The striped sweater and its position by the peas still match the earlier view. The missing hats can't help because they were alike and fell off."]];
-const storiesSeen=new Set();let storyIndex=0,storyLevel=0;
+const decksByLanguage={en:stories,es:spanishStories.map(card=>[
+ card.title,card.passage,card.warm.question,card.warm.answer+' '+card.warm.evidence,
+ card.stretch.question,card.stretch.answer+' '+card.stretch.evidence,card.genre
+])};
+const storyState={en:{seen:new Set(),index:0,level:0},es:{seen:new Set(),index:0,level:0}};
+let storyLanguage='en';
+const storyCopy={
+ en:{mode:'Story Detectives',questions:'Story question',warm:'Warm-up question',stretch:'Stretch question',note:'Detective notebook (optional).',stem:'“I think ___ because the story says ___.” A quick sketch or a few words count, too.',reveal:'Reveal evidence',hide:'Hide evidence',random:'Random story',answer:'One supported answer:',footer:'Before you reveal, show your notes or point to the words that helped you decide.',count:(n,total)=>n+' of '+total+' found'},
+ es:{mode:'Detectives de cuentos',questions:'Pregunta sobre la lectura',warm:'Para empezar',stretch:'Un reto más',note:'Cuaderno de detective (opcional).',stem:'«Creo que ___ porque el texto dice ___». También puedes dibujar o anotar unas palabras.',reveal:'Mostrar la pista del texto',hide:'Ocultar la pista',random:'Otra lectura al azar',answer:'Una respuesta posible:',footer:'Antes de mirar la respuesta, muestra tus notas o señala las palabras que te dieron una pista.',count:(n,total)=>n+' de '+total+' lecturas vistas'}
+};
 function drawStory(focus=false){
- storiesSeen.add(storyIndex);
- const [title,passage,warm,warmAnswer,stretch,stretchAnswer]=stories[storyIndex];
- by('storyProgress').textContent='Story Detectives · '+storiesSeen.size+' of '+stories.length+' found';
- by('storyTitle').textContent=title;by('storyPassage').textContent=passage;
- by('storyQuestion').textContent=storyLevel===0?warm:stretch;
+ const state=storyState[storyLanguage], deck=decksByLanguage[storyLanguage], copy=storyCopy[storyLanguage];
+ state.seen.add(state.index);
+ const [title,passage,warm,,stretch,,genre]=deck[state.index];
+ by('story').lang=storyLanguage;
+ by('storyProgress').textContent=copy.mode+' · '+copy.count(state.seen.size,deck.length)+(genre?' · '+genre:'');
+ by('storyTitle').textContent=title;by('storyPassage').textContent=passage;by('storyQuestion').textContent=state.level===0?warm:stretch;
+ by('storyQuestions').setAttribute('aria-label',copy.questions);by('storyWarm').textContent=copy.warm;by('storyStretch').textContent=copy.stretch;
+ by('storyNotebookLabel').textContent=copy.note;by('storyNotebookPrompt').textContent=copy.stem;by('storyRandom').textContent=copy.random;by('storyFooter').textContent=copy.footer;
  by('storyAnswer').hidden=true;by('storyAnswer').textContent='';
- by('storyReveal').textContent='Reveal evidence';by('storyReveal').setAttribute('aria-expanded','false');
- by('storyWarm').setAttribute('aria-pressed',storyLevel===0);by('storyStretch').setAttribute('aria-pressed',storyLevel===1);
+ by('storyReveal').textContent=copy.reveal;by('storyReveal').setAttribute('aria-expanded','false');
+ by('storyWarm').setAttribute('aria-pressed',state.level===0);by('storyStretch').setAttribute('aria-pressed',state.level===1);
  if(focus)by('storyTitle').focus();
 }
-on('storyWarm',()=>{storyLevel=0;drawStory();});
-on('storyStretch',()=>{storyLevel=1;drawStory();});
+on('storyWarm',()=>{storyState[storyLanguage].level=0;drawStory();});
+on('storyStretch',()=>{storyState[storyLanguage].level=1;drawStory();});
 on('storyReveal',()=>{
- const panel=by('storyAnswer'),reveal=panel.hidden;
- panel.hidden=!reveal;panel.textContent=reveal?'One supported answer: '+stories[storyIndex][storyLevel===0?3:5]:'';
- by('storyReveal').setAttribute('aria-expanded',reveal);by('storyReveal').textContent=reveal?'Hide evidence':'Reveal evidence';
+ const state=storyState[storyLanguage], copy=storyCopy[storyLanguage],panel=by('storyAnswer'),reveal=panel.hidden;
+ panel.hidden=!reveal;panel.textContent=reveal?copy.answer+' '+decksByLanguage[storyLanguage][state.index][state.level===0?3:5]:'';
+ by('storyReveal').setAttribute('aria-expanded',reveal);by('storyReveal').textContent=reveal?copy.hide:copy.reveal;
 });
 on('storyRandom',()=>{
- if(storiesSeen.size===stories.length)storiesSeen.clear();
- const unseen=stories.map((_,i)=>i).filter(i=>!storiesSeen.has(i)&&i!==storyIndex);
- storyIndex=unseen[Math.floor(Math.random()*unseen.length)];drawStory(true);
+ const state=storyState[storyLanguage],deck=decksByLanguage[storyLanguage];
+ if(state.seen.size===deck.length)state.seen.clear();
+ const unseen=deck.map((_,i)=>i).filter(i=>!state.seen.has(i)&&i!==state.index);
+ state.index=unseen[Math.floor(Math.random()*unseen.length)];drawStory(true);
 });
 function paperIdea(tag){
  const name=tag.toLowerCase();
@@ -136,7 +689,7 @@ function solve(prefix){
  for(const b of by('choices').children){if(b.textContent===String(current[4]))b.dataset.picked='true';b.disabled=true;}
  by('hint').disabled=true;by('reveal').disabled=true;by('random').focus();
 }
-on('play',()=>mode('math'));on('storyMode',()=>mode('story'));on('teach',()=>mode('teacher'));
+on('play',()=>mode('math'));on('storyMode',()=>mode('story'));on('spanishMode',()=>mode('spanish'));on('skillsMode',()=>mode('skills'));on('teach',()=>mode('teacher'));
 for(const l of ['warm','stretch'])on(l,()=>{if(l===level)return;level=l;index=0;by('warm').setAttribute('aria-pressed',l==='warm');by('stretch').setAttribute('aria-pressed',l==='stretch');render(true);});
 on('next',()=>{index=(index+1)%decks[level].length;render(true);});
 on('random',()=>{
@@ -184,4 +737,5 @@ function blocks(){by('tens').textContent=tens;by('ones').textContent=ones;by('to
 }
 on('addTen',()=>{tens++;blocks();});on('addOne',()=>{ones++;blocks();});on('takeTen',()=>{tens--;blocks();});on('takeOne',()=>{ones--;blocks();});on('reset',()=>{tens=ones=0;blocks();});
 render();redraw();blocks();
+window.SchoolhouseMathSkills.mount(by('mathSkills'));
 </script></body></html>
